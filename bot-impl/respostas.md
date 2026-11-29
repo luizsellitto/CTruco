@@ -11,3 +11,4 @@ Linhas com base no arquivo original da classe RefactorMePleaseBot.java.
 | 49			| 66			| Switch Statements		| Vários ifs iguais comparando rounds.get(0)								|
 | 84			| 107			| Long Method			| chooseCardFirstRound grande e com if dentro de if							|
 | 98			| 98			| Primitive Obsession	| Número 8 solto no código sem dizer o que é								|
+| 118			| 122			| Switch Statements		| Mesmos ifs com rounds.get(0) repetidos									|
