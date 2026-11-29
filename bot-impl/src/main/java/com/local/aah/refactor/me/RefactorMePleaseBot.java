@@ -130,11 +130,14 @@ public class RefactorMePleaseBot implements BotServiceProvider {
             return CardToPlay.of(getWeakestCardInHand(intel, vira));
         }
 
-        if (rounds.get(0).equals(GameIntel.RoundResult.DREW) || rounds.get(0).equals(GameIntel.RoundResult.LOST)) {
+        // Code smell: Switch Statements (rounds.get(0) repetido nos ifs) - resolvido com Extract Variable
+        GameIntel.RoundResult firstRoundResult = rounds.get(0);
+
+        if (firstRoundResult.equals(GameIntel.RoundResult.DREW) || firstRoundResult.equals(GameIntel.RoundResult.LOST)) {
             return CardToPlay.of(getStrongestCardInHand(intel, vira));
         }
 
-        if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
+        if (firstRoundResult.equals(GameIntel.RoundResult.WON)) {
             TrucoCard strongestCardInHand = getStrongestCardInHand(intel, vira);
             TrucoCard weakestCardInHand = getWeakestCardInHand(intel, vira);
 
