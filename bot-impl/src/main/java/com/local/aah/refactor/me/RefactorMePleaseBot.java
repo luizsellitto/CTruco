@@ -137,7 +137,6 @@ public class RefactorMePleaseBot implements BotServiceProvider {
 
     @Override
     public int getRaiseResponse(GameIntel intel) {
-        boolean isFirstRound = intel.getRoundResults().isEmpty();
         List<GameIntel.RoundResult> rounds = intel.getRoundResults();
         List<TrucoCard> hand = intel.getCards();
         TrucoCard vira = intel.getVira();
@@ -146,7 +145,8 @@ public class RefactorMePleaseBot implements BotServiceProvider {
 
         if (isPair(intel)) return 0;
 
-        if (!isFirstRound) {
+        // Code smell: Duplicate Code (repetia a lógica do isFirstRound) - resolvido com Replace Temp with Query
+        if (!isFirstRound(intel)) {
             if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
                 handPowerRank = getPowerRankSecondRound(hand, vira);
                 return switch (handPowerRank) {
