@@ -16,3 +16,4 @@ Linhas com base no arquivo original da classe RefactorMePleaseBot.java.
 | 151			| 151			| Dead Code				| handPowerRank é calculado mas às vezes nem é usado						|
 | 158			| 171			| Duplicate Code		| O switch que converte o rank em resposta está repetido					|
 | 174			| 185			| Data Clumps			| Recebe intel e vira juntos, mas a vira já está no intel					|
+| 196			| 222			| Primitive Obsession	| Força da mão como int de 1 a 4 e faixas com números mágicos				|
