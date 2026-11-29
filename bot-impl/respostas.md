@@ -10,3 +10,4 @@ Linhas com base no arquivo original da classe RefactorMePleaseBot.java.
 | 30			| 69			| Long Method			| Método decideIfRaises muito grande, faz várias verificações diferentes	|
 | 49			| 66			| Switch Statements		| Vários ifs iguais comparando rounds.get(0)								|
 | 84			| 107			| Long Method			| chooseCardFirstRound grande e com if dentro de if							|
+| 98			| 98			| Primitive Obsession	| Número 8 solto no código sem dizer o que é								|
