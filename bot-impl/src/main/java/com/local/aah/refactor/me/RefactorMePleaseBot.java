@@ -13,13 +13,22 @@ public class RefactorMePleaseBot implements BotServiceProvider {
 
     private static final int MIN_STRONG_OPPONENT_CARD_VALUE = 8;
 
+    // Code smell: Primitive Obsession (força da mão era um int de 1 a 4) - resolvido com Replace Type Code with Class
+    enum HandPowerRank {
+        WEAK, MEDIUM, STRONG, VERY_STRONG;
+
+        boolean isAtLeast(HandPowerRank other) {
+            return compareTo(other) >= 0;
+        }
+    }
+
     @Override
     public boolean getMaoDeOnzeResponse(GameIntel intel) {
         // Code smell: Temporary Field (variáveis usadas só uma vez) - resolvido com Inline Temp
         if (intel.getOpponentScore() == 11) {
             return true;
         }
-        return getPowerRankFirstRound(intel.getCards(), intel.getVira()) >= 3;
+        return getPowerRankFirstRound(intel.getCards(), intel.getVira()).isAtLeast(HandPowerRank.STRONG);
     }
 
     @Override
@@ -34,9 +43,9 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         }
 
         if (rounds.isEmpty()) {
-            int handPowerRank = getPowerRankFirstRound(hand, vira);
+            HandPowerRank handPowerRank = getPowerRankFirstRound(hand, vira);
 
-            return (handPowerRank == 4 || handPowerRank == 3);
+            return handPowerRank.isAtLeast(HandPowerRank.STRONG);
         }
 
         // Code smell: Switch Statements (rounds.get(0) repetido em cada if) - resolvido com Extract Variable
@@ -59,13 +68,13 @@ public class RefactorMePleaseBot implements BotServiceProvider {
     }
 
     private boolean shouldRaiseAfterWinning(List<TrucoCard> hand, TrucoCard vira) {
-        int handPowerRank = getPowerRankSecondRound(hand, vira);
-        return (handPowerRank < 3);
+        HandPowerRank handPowerRank = getPowerRankSecondRound(hand, vira);
+        return !handPowerRank.isAtLeast(HandPowerRank.STRONG);
     }
 
     private boolean shouldRaiseAfterDrawing(List<TrucoCard> hand, TrucoCard vira) {
-        int handPowerRank = getPowerRankSecondRound(hand, vira);
-        return (handPowerRank > 3);
+        HandPowerRank handPowerRank = getPowerRankSecondRound(hand, vira);
+        return handPowerRank == HandPowerRank.VERY_STRONG;
     }
 
     private boolean shouldRaiseAfterLosing(List<TrucoCard> hand, TrucoCard vira) {
@@ -73,8 +82,8 @@ public class RefactorMePleaseBot implements BotServiceProvider {
             return true;
         }
 
-        int handPowerRank = getPowerRankSecondRound(hand, vira);
-        return (handPowerRank >= 3);
+        HandPowerRank handPowerRank = getPowerRankSecondRound(hand, vira);
+        return handPowerRank.isAtLeast(HandPowerRank.STRONG);
     }
 
     private boolean isElevenOrMaxHand(GameIntel intel) {
@@ -173,22 +182,22 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         // Code smell: Duplicate Code (repetia a lógica do isFirstRound) - resolvido com Replace Temp with Query
         if (!isFirstRound(intel)) {
             if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
-                int secondRoundPowerRank = getPowerRankSecondRound(hand, vira);
+                HandPowerRank secondRoundPowerRank = getPowerRankSecondRound(hand, vira);
                 return raiseResponseByPowerRank(secondRoundPowerRank);
             }
             return -1;
         }
 
         // Code smell: Dead Code (handPowerRank era calculado e às vezes descartado) - resolvido com Split Temporary Variable
-        int firstRoundPowerRank = getPowerRankFirstRound(hand, vira);
+        HandPowerRank firstRoundPowerRank = getPowerRankFirstRound(hand, vira);
         return raiseResponseByPowerRank(firstRoundPowerRank);
     }
 
     // Code smell: Duplicate Code (o mesmo switch aparecia duas vezes) - resolvido com Extract Method
-    private int raiseResponseByPowerRank(int powerRank) {
+    private int raiseResponseByPowerRank(HandPowerRank powerRank) {
         return switch (powerRank) {
-            case 4 -> 1;
-            case 3 -> 0;
+            case VERY_STRONG -> 1;
+            case STRONG -> 0;
             default -> -1;
         };
     }
@@ -215,31 +224,31 @@ public class RefactorMePleaseBot implements BotServiceProvider {
     }
 
 
-    public int getPowerRankFirstRound(List<TrucoCard> hand, TrucoCard vira) {
+    HandPowerRank getPowerRankFirstRound(List<TrucoCard> hand, TrucoCard vira) {
         int power = getHandPower(hand, vira);
 
         if (power >= 28 && power <= 36) {
-            return 4;
+            return HandPowerRank.VERY_STRONG;
         } else if (power >= 20 && power <= 27) {
-            return 3;
+            return HandPowerRank.STRONG;
         } else if (power >= 13 && power <= 19) {
-            return 2;
+            return HandPowerRank.MEDIUM;
         } else {
-            return 1;
+            return HandPowerRank.WEAK;
         }
     }
 
-    public int getPowerRankSecondRound(List<TrucoCard> hand, TrucoCard vira) {
+    HandPowerRank getPowerRankSecondRound(List<TrucoCard> hand, TrucoCard vira) {
         int power = getHandPower(hand, vira);
 
         if (power >= 21 && power <= 25) {
-            return 4;
+            return HandPowerRank.VERY_STRONG;
         } else if (power >= 16 && power <= 20) {
-            return 3;
+            return HandPowerRank.STRONG;
         } else if (power >= 11 && power <= 15) {
-            return 2;
+            return HandPowerRank.MEDIUM;
         } else {
-            return 1;
+            return HandPowerRank.WEAK;
         }
     }
 
