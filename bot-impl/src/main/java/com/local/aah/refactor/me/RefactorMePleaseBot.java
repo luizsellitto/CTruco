@@ -13,17 +13,11 @@ public class RefactorMePleaseBot implements BotServiceProvider {
 
     @Override
     public boolean getMaoDeOnzeResponse(GameIntel intel) {
-        List<TrucoCard> hand = intel.getCards();
-        TrucoCard vira = intel.getVira();
-        int opponentScore = intel.getOpponentScore();
-
-        if (opponentScore == 11) {
+        // Code smell: Temporary Field (variáveis usadas só uma vez) - resolvido com Inline Temp
+        if (intel.getOpponentScore() == 11) {
             return true;
         }
-        int handPowerRank = getPowerRankFirstRound(hand, vira);
-
-        return handPowerRank >= 3;
-
+        return getPowerRankFirstRound(intel.getCards(), intel.getVira()) >= 3;
     }
 
     @Override
