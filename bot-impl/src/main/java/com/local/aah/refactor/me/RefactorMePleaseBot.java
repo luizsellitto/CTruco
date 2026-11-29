@@ -28,14 +28,12 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         if (intel.getOpponentScore() == 11) {
             return true;
         }
-        return getPowerRankFirstRound(intel.getCards(), intel.getVira()).isAtLeast(HandPowerRank.STRONG);
+        return getPowerRankFirstRound(intel).isAtLeast(HandPowerRank.STRONG);
     }
 
     @Override
     public boolean decideIfRaises(GameIntel intel) {
         List<GameIntel.RoundResult> rounds = intel.getRoundResults();
-        TrucoCard vira = intel.getVira();
-        List<TrucoCard> hand = intel.getCards();
 
         // Code smell: Long Method (decideIfRaises fazia tudo sozinho) - resolvido com Extract Method
         if (isElevenOrMaxHand(intel)) {
@@ -43,7 +41,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         }
 
         if (rounds.isEmpty()) {
-            HandPowerRank handPowerRank = getPowerRankFirstRound(hand, vira);
+            HandPowerRank handPowerRank = getPowerRankFirstRound(intel);
 
             return handPowerRank.isAtLeast(HandPowerRank.STRONG);
         }
@@ -53,36 +51,36 @@ public class RefactorMePleaseBot implements BotServiceProvider {
 
         // Code smell: Long Method (cada if tinha sua própria regra) - resolvido com Decompose Conditional
         if (firstRoundResult.equals(GameIntel.RoundResult.WON)) {
-            return shouldRaiseAfterWinning(hand, vira);
+            return shouldRaiseAfterWinning(intel);
         }
 
         if (firstRoundResult.equals(GameIntel.RoundResult.DREW)) {
-            return shouldRaiseAfterDrawing(hand, vira);
+            return shouldRaiseAfterDrawing(intel);
         }
 
         if (firstRoundResult.equals(GameIntel.RoundResult.LOST)) {
-            return shouldRaiseAfterLosing(hand, vira);
+            return shouldRaiseAfterLosing(intel);
         }
 
         return false;
     }
 
-    private boolean shouldRaiseAfterWinning(List<TrucoCard> hand, TrucoCard vira) {
-        HandPowerRank handPowerRank = getPowerRankSecondRound(hand, vira);
+    private boolean shouldRaiseAfterWinning(GameIntel intel) {
+        HandPowerRank handPowerRank = getPowerRankSecondRound(intel);
         return !handPowerRank.isAtLeast(HandPowerRank.STRONG);
     }
 
-    private boolean shouldRaiseAfterDrawing(List<TrucoCard> hand, TrucoCard vira) {
-        HandPowerRank handPowerRank = getPowerRankSecondRound(hand, vira);
+    private boolean shouldRaiseAfterDrawing(GameIntel intel) {
+        HandPowerRank handPowerRank = getPowerRankSecondRound(intel);
         return handPowerRank == HandPowerRank.VERY_STRONG;
     }
 
-    private boolean shouldRaiseAfterLosing(List<TrucoCard> hand, TrucoCard vira) {
-        if (hasCopasAndZap(hand, vira)) {
+    private boolean shouldRaiseAfterLosing(GameIntel intel) {
+        if (hasCopasAndZap(intel)) {
             return true;
         }
 
-        HandPowerRank handPowerRank = getPowerRankSecondRound(hand, vira);
+        HandPowerRank handPowerRank = getPowerRankSecondRound(intel);
         return handPowerRank.isAtLeast(HandPowerRank.STRONG);
     }
 
@@ -111,7 +109,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         List<TrucoCard> hand = intel.getCards();
         TrucoCard vira = intel.getVira();
 
-        if (hasCopasAndZap(hand, vira)) {
+        if (hasCopasAndZap(intel)) {
             return CardToPlay.of(getWeakestCardInHand(intel));
         }
 
@@ -174,22 +172,20 @@ public class RefactorMePleaseBot implements BotServiceProvider {
     @Override
     public int getRaiseResponse(GameIntel intel) {
         List<GameIntel.RoundResult> rounds = intel.getRoundResults();
-        List<TrucoCard> hand = intel.getCards();
-        TrucoCard vira = intel.getVira();
 
         if (isPair(intel)) return 0;
 
         // Code smell: Duplicate Code (repetia a lógica do isFirstRound) - resolvido com Replace Temp with Query
         if (!isFirstRound(intel)) {
             if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
-                HandPowerRank secondRoundPowerRank = getPowerRankSecondRound(hand, vira);
+                HandPowerRank secondRoundPowerRank = getPowerRankSecondRound(intel);
                 return raiseResponseByPowerRank(secondRoundPowerRank);
             }
             return -1;
         }
 
         // Code smell: Dead Code (handPowerRank era calculado e às vezes descartado) - resolvido com Split Temporary Variable
-        HandPowerRank firstRoundPowerRank = getPowerRankFirstRound(hand, vira);
+        HandPowerRank firstRoundPowerRank = getPowerRankFirstRound(intel);
         return raiseResponseByPowerRank(firstRoundPowerRank);
     }
 
@@ -218,17 +214,18 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         return cards.stream().min(Comparator.comparingInt(card -> card.relativeValue(vira))).get();
     }
 
-    private int getHandPower(List<TrucoCard> hand, TrucoCard vira) {
+    // Code smell: Data Clumps (hand e vira sempre passados juntos) - resolvido com Preserve Whole Object
+    private int getHandPower(GameIntel intel) {
         int power = 0;
-        for (TrucoCard card : hand) {
-            power += card.relativeValue(vira);
+        for (TrucoCard card : intel.getCards()) {
+            power += card.relativeValue(intel.getVira());
         }
         return power;
     }
 
 
-    HandPowerRank getPowerRankFirstRound(List<TrucoCard> hand, TrucoCard vira) {
-        int power = getHandPower(hand, vira);
+    HandPowerRank getPowerRankFirstRound(GameIntel intel) {
+        int power = getHandPower(intel);
 
         if (power >= 28 && power <= 36) {
             return HandPowerRank.VERY_STRONG;
@@ -241,8 +238,8 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         }
     }
 
-    HandPowerRank getPowerRankSecondRound(List<TrucoCard> hand, TrucoCard vira) {
-        int power = getHandPower(hand, vira);
+    HandPowerRank getPowerRankSecondRound(GameIntel intel) {
+        int power = getHandPower(intel);
 
         if (power >= 21 && power <= 25) {
             return HandPowerRank.VERY_STRONG;
@@ -263,11 +260,12 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         return pairCount == 2;
     }
 
-    public boolean hasCopasAndZap(List<TrucoCard> hand, TrucoCard vira) {
+    public boolean hasCopasAndZap(GameIntel intel) {
+        TrucoCard vira = intel.getVira();
         boolean hasCopas = false;
         boolean hasZap = false;
 
-        for (TrucoCard card : hand) {
+        for (TrucoCard card : intel.getCards()) {
             if (card.isCopas(vira)) {
                 hasCopas = true;
             } else if (card.isZap(vira)) {
