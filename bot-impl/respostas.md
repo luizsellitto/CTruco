@@ -7,3 +7,4 @@ Linhas com base no arquivo original da classe RefactorMePleaseBot.java.
 | Linha Inicial	| Linha Final	| Nome do Code Smell	| Justificativa																|
 |---------------|---------------|-----------------------|---------------------------------------------------------------------------|
 | 18			| 18			| Temporary Field		| As variáveis são utilizadas apenas uma vez logo na sequência				|
+| 30			| 69			| Long Method			| Método decideIfRaises muito grande, faz várias verificações diferentes	|
