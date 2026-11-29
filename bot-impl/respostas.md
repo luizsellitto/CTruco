@@ -1,0 +1,9 @@
+# Respostas
+
+## Parte 1: Identificação dos Code Smells
+
+Linhas com base no arquivo original da classe RefactorMePleaseBot.java.
+
+| Linha Inicial	| Linha Final	| Nome do Code Smell	| Justificativa																|
+|---------------|---------------|-----------------------|---------------------------------------------------------------------------|
+| 18			| 18			| Temporary Field		| As variáveis são utilizadas apenas uma vez logo na sequência				|
