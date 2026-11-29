@@ -185,7 +185,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
             return -1;
         }
 
-        // Code smell: Dead Code (handPowerRank era calculado e às vezes descartado) - resolvido com Split Temporary Variable
+        // Code smell: Temporary Field (handPowerRank recebia valores diferentes dependendo da rodada) - resolvido com Split Temporary Variable
         HandPowerRank firstRoundPowerRank = getPowerRankFirstRound(intel);
         return raiseResponseByPowerRank(firstRoundPowerRank);
     }
