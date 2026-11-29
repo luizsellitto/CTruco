@@ -112,13 +112,13 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         TrucoCard vira = intel.getVira();
 
         if (hasCopasAndZap(hand, vira)) {
-            return CardToPlay.of(getWeakestCardInHand(intel, vira));
+            return CardToPlay.of(getWeakestCardInHand(intel));
         }
 
         if (intel.getOpponentCard().isPresent()) {
             TrucoCard opponentCard = intel.getOpponentCard().get();
-            TrucoCard strongestCardInHand = getStrongestCardInHand(intel, vira);
-            TrucoCard weakestCardInHand = getWeakestCardInHand(intel, vira);
+            TrucoCard strongestCardInHand = getStrongestCardInHand(intel);
+            TrucoCard weakestCardInHand = getWeakestCardInHand(intel);
 
             if (strongestCardInHand.compareValueTo(opponentCard, vira) > 0) {
                 // Code smell: Primitive Obsession (número mágico 8) - resolvido com Replace Magic Number with Symbolic Constant
@@ -130,7 +130,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
                 return CardToPlay.of(weakestCardInHand);
             }
         }
-        return CardToPlay.of(getStrongestCardInHand(intel, vira));
+        return CardToPlay.of(getStrongestCardInHand(intel));
     }
 
     private CardToPlay chooseCardSubsequentRound(GameIntel intel) {
@@ -139,19 +139,19 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         List<TrucoCard> hand = intel.getCards();
 
         if (opponentCardIsHiddenOrZap(intel)) {
-            return CardToPlay.of(getWeakestCardInHand(intel, vira));
+            return CardToPlay.of(getWeakestCardInHand(intel));
         }
 
         // Code smell: Switch Statements (rounds.get(0) repetido nos ifs) - resolvido com Extract Variable
         GameIntel.RoundResult firstRoundResult = rounds.get(0);
 
         if (firstRoundResult.equals(GameIntel.RoundResult.DREW) || firstRoundResult.equals(GameIntel.RoundResult.LOST)) {
-            return CardToPlay.of(getStrongestCardInHand(intel, vira));
+            return CardToPlay.of(getStrongestCardInHand(intel));
         }
 
         if (firstRoundResult.equals(GameIntel.RoundResult.WON)) {
-            TrucoCard strongestCardInHand = getStrongestCardInHand(intel, vira);
-            TrucoCard weakestCardInHand = getWeakestCardInHand(intel, vira);
+            TrucoCard strongestCardInHand = getStrongestCardInHand(intel);
+            TrucoCard weakestCardInHand = getWeakestCardInHand(intel);
 
             if (strongestCardInHand.isZap(vira) && rounds.size() == 1) {
                 return CardToPlay.of(weakestCardInHand);
@@ -202,14 +202,17 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         };
     }
 
-    private TrucoCard getStrongestCardInHand(GameIntel intel, TrucoCard vira) {
+    // Code smell: Data Clumps (recebia intel e vira, mas a vira já vem no intel) - resolvido com Remove Parameter
+    private TrucoCard getStrongestCardInHand(GameIntel intel) {
+        TrucoCard vira = intel.getVira();
         List<TrucoCard> cards = intel.getCards();
 
         return cards.stream()
                 .max(Comparator.comparingInt(card -> card.relativeValue(vira))).get();
     }
 
-    private TrucoCard getWeakestCardInHand(GameIntel intel, TrucoCard vira) {
+    private TrucoCard getWeakestCardInHand(GameIntel intel) {
+        TrucoCard vira = intel.getVira();
         List<TrucoCard> cards = intel.getCards();
 
         return cards.stream().min(Comparator.comparingInt(card -> card.relativeValue(vira))).get();
