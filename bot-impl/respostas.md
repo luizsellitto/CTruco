@@ -8,3 +8,4 @@ Linhas com base no arquivo original da classe RefactorMePleaseBot.java.
 |---------------|---------------|-----------------------|---------------------------------------------------------------------------|
 | 18			| 18			| Temporary Field		| As variáveis são utilizadas apenas uma vez logo na sequência				|
 | 30			| 69			| Long Method			| Método decideIfRaises muito grande, faz várias verificações diferentes	|
+| 49			| 66			| Switch Statements		| Vários ifs iguais comparando rounds.get(0)								|
