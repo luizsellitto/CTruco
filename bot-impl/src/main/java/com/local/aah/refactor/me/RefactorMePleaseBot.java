@@ -147,18 +147,19 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         if (!isFirstRound(intel)) {
             if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
                 int secondRoundPowerRank = getPowerRankSecondRound(hand, vira);
-                return switch (secondRoundPowerRank) {
-                    case 4 -> 1;
-                    case 3 -> 0;
-                    default -> -1;
-                };
+                return raiseResponseByPowerRank(secondRoundPowerRank);
             }
             return -1;
         }
 
         // Code smell: Dead Code (handPowerRank era calculado e às vezes descartado) - resolvido com Split Temporary Variable
         int firstRoundPowerRank = getPowerRankFirstRound(hand, vira);
-        return switch (firstRoundPowerRank) {
+        return raiseResponseByPowerRank(firstRoundPowerRank);
+    }
+
+    // Code smell: Duplicate Code (o mesmo switch aparecia duas vezes) - resolvido com Extract Method
+    private int raiseResponseByPowerRank(int powerRank) {
+        return switch (powerRank) {
             case 4 -> 1;
             case 3 -> 0;
             default -> -1;
