@@ -40,26 +40,39 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         // Code smell: Switch Statements (rounds.get(0) repetido em cada if) - resolvido com Extract Variable
         GameIntel.RoundResult firstRoundResult = rounds.get(0);
 
+        // Code smell: Long Method (cada if tinha sua própria regra) - resolvido com Decompose Conditional
         if (firstRoundResult.equals(GameIntel.RoundResult.WON)) {
-            int handPowerRank = getPowerRankSecondRound(hand, vira);
-            return (handPowerRank < 3);
+            return shouldRaiseAfterWinning(hand, vira);
         }
 
         if (firstRoundResult.equals(GameIntel.RoundResult.DREW)) {
-            int handPowerRank = getPowerRankSecondRound(hand, vira);
-            return (handPowerRank > 3);
+            return shouldRaiseAfterDrawing(hand, vira);
         }
 
         if (firstRoundResult.equals(GameIntel.RoundResult.LOST)) {
-            if (hasCopasAndZap(hand, vira)) {
-                return true;
-            }
-
-            int handPowerRank = getPowerRankSecondRound(hand, vira);
-            return (handPowerRank >= 3);
+            return shouldRaiseAfterLosing(hand, vira);
         }
 
         return false;
+    }
+
+    private boolean shouldRaiseAfterWinning(List<TrucoCard> hand, TrucoCard vira) {
+        int handPowerRank = getPowerRankSecondRound(hand, vira);
+        return (handPowerRank < 3);
+    }
+
+    private boolean shouldRaiseAfterDrawing(List<TrucoCard> hand, TrucoCard vira) {
+        int handPowerRank = getPowerRankSecondRound(hand, vira);
+        return (handPowerRank > 3);
+    }
+
+    private boolean shouldRaiseAfterLosing(List<TrucoCard> hand, TrucoCard vira) {
+        if (hasCopasAndZap(hand, vira)) {
+            return true;
+        }
+
+        int handPowerRank = getPowerRankSecondRound(hand, vira);
+        return (handPowerRank >= 3);
     }
 
     private boolean isElevenOrMaxHand(GameIntel intel) {
