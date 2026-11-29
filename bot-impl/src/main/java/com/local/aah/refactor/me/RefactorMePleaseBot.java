@@ -22,15 +22,12 @@ public class RefactorMePleaseBot implements BotServiceProvider {
 
     @Override
     public boolean decideIfRaises(GameIntel intel) {
-        final int elevenHandPoints = 11;
-        final int maxHandPoints = 12;
         List<GameIntel.RoundResult> rounds = intel.getRoundResults();
         TrucoCard vira = intel.getVira();
         List<TrucoCard> hand = intel.getCards();
 
-        if (intel.getScore() == elevenHandPoints ||
-                intel.getOpponentScore() == elevenHandPoints ||
-                intel.getHandPoints() == maxHandPoints) {
+        // Code smell: Long Method (decideIfRaises fazia tudo sozinho) - resolvido com Extract Method
+        if (isElevenOrMaxHand(intel)) {
             return false;
         }
 
@@ -60,6 +57,14 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         }
 
         return false;
+    }
+
+    private boolean isElevenOrMaxHand(GameIntel intel) {
+        final int elevenHandPoints = 11;
+        final int maxHandPoints = 12;
+        return intel.getScore() == elevenHandPoints ||
+                intel.getOpponentScore() == elevenHandPoints ||
+                intel.getHandPoints() == maxHandPoints;
     }
 
     @Override
