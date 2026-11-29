@@ -37,17 +37,20 @@ public class RefactorMePleaseBot implements BotServiceProvider {
             return (handPowerRank == 4 || handPowerRank == 3);
         }
 
-        if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
+        // Code smell: Switch Statements (rounds.get(0) repetido em cada if) - resolvido com Extract Variable
+        GameIntel.RoundResult firstRoundResult = rounds.get(0);
+
+        if (firstRoundResult.equals(GameIntel.RoundResult.WON)) {
             int handPowerRank = getPowerRankSecondRound(hand, vira);
             return (handPowerRank < 3);
         }
 
-        if (rounds.get(0).equals(GameIntel.RoundResult.DREW)) {
+        if (firstRoundResult.equals(GameIntel.RoundResult.DREW)) {
             int handPowerRank = getPowerRankSecondRound(hand, vira);
             return (handPowerRank > 3);
         }
 
-        if (rounds.get(0).equals(GameIntel.RoundResult.LOST)) {
+        if (firstRoundResult.equals(GameIntel.RoundResult.LOST)) {
             if (hasCopasAndZap(hand, vira)) {
                 return true;
             }
