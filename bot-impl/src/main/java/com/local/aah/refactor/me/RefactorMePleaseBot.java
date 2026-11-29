@@ -11,6 +11,8 @@ import java.util.List;
 
 public class RefactorMePleaseBot implements BotServiceProvider {
 
+    private static final int MIN_STRONG_OPPONENT_CARD_VALUE = 8;
+
     @Override
     public boolean getMaoDeOnzeResponse(GameIntel intel) {
         // Code smell: Temporary Field (variáveis usadas só uma vez) - resolvido com Inline Temp
@@ -110,7 +112,8 @@ public class RefactorMePleaseBot implements BotServiceProvider {
             TrucoCard weakestCardInHand = getWeakestCardInHand(intel, vira);
 
             if (strongestCardInHand.compareValueTo(opponentCard, vira) > 0) {
-                if (opponentCard.relativeValue(vira) < 8) {
+                // Code smell: Primitive Obsession (número mágico 8) - resolvido com Replace Magic Number with Symbolic Constant
+                if (opponentCard.relativeValue(vira) < MIN_STRONG_OPPONENT_CARD_VALUE) {
                     return CardToPlay.of(weakestCapableOfWin(opponentCard, vira, hand));
                 }
                 return CardToPlay.of(strongestCardInHand);
