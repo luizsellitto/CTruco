@@ -113,22 +113,23 @@ public class RefactorMePleaseBot implements BotServiceProvider {
             return CardToPlay.of(getWeakestCardInHand(intel));
         }
 
-        if (intel.getOpponentCard().isPresent()) {
-            TrucoCard opponentCard = intel.getOpponentCard().get();
-            TrucoCard strongestCardInHand = getStrongestCardInHand(intel);
-            TrucoCard weakestCardInHand = getWeakestCardInHand(intel);
-
-            if (strongestCardInHand.compareValueTo(opponentCard, vira) > 0) {
-                // Code smell: Primitive Obsession (número mágico 8) - resolvido com Replace Magic Number with Symbolic Constant
-                if (opponentCard.relativeValue(vira) < MIN_STRONG_OPPONENT_CARD_VALUE) {
-                    return CardToPlay.of(weakestCapableOfWin(opponentCard, vira, hand));
-                }
-                return CardToPlay.of(strongestCardInHand);
-            } else {
-                return CardToPlay.of(weakestCardInHand);
-            }
+        // Code smell: Long Method (if dentro de if) - resolvido com Replace Nested Conditional with Guard Clauses
+        if (intel.getOpponentCard().isEmpty()) {
+            return CardToPlay.of(getStrongestCardInHand(intel));
         }
-        return CardToPlay.of(getStrongestCardInHand(intel));
+
+        TrucoCard opponentCard = intel.getOpponentCard().get();
+        TrucoCard strongestCardInHand = getStrongestCardInHand(intel);
+
+        if (strongestCardInHand.compareValueTo(opponentCard, vira) <= 0) {
+            return CardToPlay.of(getWeakestCardInHand(intel));
+        }
+
+        // Code smell: Primitive Obsession (número mágico 8) - resolvido com Replace Magic Number with Symbolic Constant
+        if (opponentCard.relativeValue(vira) < MIN_STRONG_OPPONENT_CARD_VALUE) {
+            return CardToPlay.of(weakestCapableOfWin(opponentCard, vira, hand));
+        }
+        return CardToPlay.of(strongestCardInHand);
     }
 
     private CardToPlay chooseCardSubsequentRound(GameIntel intel) {
